@@ -1,10 +1,10 @@
 [package]
-name = "xmip-core-identify-kerberos"
+name = "xmip-core-identity-kerberos"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/xmip-io/xmip-core-identify-kerberos"
-description = "Identify by kerberos: the ticket a Negotiate authorization offers, presented by the realm and service it is for because the client principal is sealed; a transport-layer claim, passed. A xmip-core-identify technology."
+repository = "https://github.com/xmip-io/xmip-core-identity-kerberos"
+description = "Identity by Kerberos: reads the realm and service of the ticket a Negotiate authorization offers, and verifies it with the node's keytab. A xmip-core-identity technology."
 publish.workspace = true
 
 [lib]
@@ -14,10 +14,27 @@ path = "src/lib.rs"
 # A Technology depends on its parent Capability, never the reverse
 # (repository-model.md): the identifier trait, the arrival and the claim live
 # there. The mechanism it reads is declared once in xmip-core (ADR-0050).
-identify = { workspace = true }
+# A Technology depends on its parent Capability, never the reverse
+# (repository-model.md): authenticate for the trait and Presented, context
+# for Verified, xcore for the mechanism catalog.
+identity = { workspace = true }
 # The names the transport writes on the arrival (context::property).
 context = { workspace = true }
 xcore = { workspace = true }
+# X.690: the ticket is DER, read with the estate's one reader.
+asn1 = { workspace = true, optional = true }
+# RFC 3962: AES-256 in CBC with ciphertext stealing.
+aes = { version = "0.9", optional = true }
+# The estate's encoding primitives: the base 64 the AP-REQ arrives in, hex,
+# which the RFC 3961 vectors are written in, and HMAC-SHA1-96 for the
+# checksum and PBKDF2-HMAC-SHA1 for a key from a password (codec::digest).
+codec = { workspace = true, optional = true }
+
+# Each act of this technology is a feature, so a build links the ones it uses.
+[features]
+default = ["identify", "authenticate"]
+identify = []
+authenticate = ["dep:asn1", "dep:aes", "dep:codec"]
 
 [dev-dependencies]
 # The estate's base 64 (RFC 4648), which a test's Negotiate token travels in;
