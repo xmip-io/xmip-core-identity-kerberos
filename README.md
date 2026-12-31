@@ -35,7 +35,7 @@ principal is what the gate records as the identity and resolves the Party by.
 Other encryption types and the keytab file format are refused or not read;
 the authenticator's checksum and subkey are not read and no AP-REP is made.
 The `Negotiate` token — SPNEGO, GSS-API or a bare AP-REQ — is read by the
-identify capability's `identity::identify::kerberos::Ticket`, the reader the first gate
+identity capability's `identity::identify::kerberos::Ticket`, the reader the first gate
 uses too; only the decrypted `EncTicketPart` and `Authenticator` are read
 here.
 
